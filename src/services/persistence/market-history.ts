@@ -37,7 +37,7 @@ export async function persistAnalysisResult(
     return;
   }
 
-  await supabase.from("ai_analysis_history").insert({
+  const payload = {
     symbol,
     signal: result.signal,
     confidence: result.confidence,
@@ -47,6 +47,13 @@ export async function persistAnalysisResult(
     asset_class: result.assetClass,
     timeframe: result.timeframe,
     generated_at: result.generatedAt,
+    entry_price: result.entryPrice ?? null,
+    tp_levels: result.tpLevels ?? null,
+    sl_price: result.slPrice ?? null,
+    position_size_hint: result.positionSizeHint ?? null,
+    strategy: result.strategy ?? null,
     user_id: userId ?? null,
-  });
+  } as any;
+
+  await supabase.from("ai_analysis_history").insert(payload);
 }

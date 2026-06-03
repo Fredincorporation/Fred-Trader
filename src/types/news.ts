@@ -10,4 +10,6 @@ export interface NewsHeadline {
   sentiment: "positive" | "neutral" | "negative";
   impact: "high" | "medium" | "low";
   summary: string;
+  symbol?: string | null;
+  fullArticle?: string | null;
 }

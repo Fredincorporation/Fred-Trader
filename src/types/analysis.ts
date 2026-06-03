@@ -47,4 +47,9 @@ export interface AnalysisResult {
   timeframe: string;
   assetClass: AssetClass;
   generatedAt: string;
+  entryPrice?: number | null;
+  tpLevels?: number[] | null;
+  slPrice?: number | null;
+  positionSizeHint?: number | null; // fraction of portfolio (0-1)
+  strategy?: string | null;
 }

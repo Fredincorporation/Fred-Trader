@@ -1,15 +1,15 @@
 import type { CandleRequest, MarketDataProvider, QuoteRequest } from "@/types";
 
-import { binanceProvider } from "@/services/market/adapters/binance-provider";
+import { alphaVantageProvider } from "@/services/market/adapters/alphavantage-provider";
 import { finnhubProvider } from "@/services/market/adapters/finnhub-provider";
-import { mockAdapter } from "@/services/market/adapters/mock-adapter";
+import { geckoterminalProvider } from "@/services/market/adapters/geckoterminal-provider";
 import { twelveDataProvider } from "@/services/market/adapters/twelvedata-provider";
 
 const providerChain: MarketDataProvider[] = [
-  binanceProvider,
+  geckoterminalProvider,
+  alphaVantageProvider,
   twelveDataProvider,
   finnhubProvider,
-  mockAdapter,
 ];
 
 async function firstAvailable<T>(
@@ -17,6 +17,10 @@ async function firstAvailable<T>(
   method: "getCandles" | "getQuote",
 ) {
   for (const provider of providerChain) {
+    if (!provider.supportsAssetClass(request.instrument.assetClass)) {
+      continue;
+    }
+
     try {
       if (method === "getCandles") {
         const candles = await provider.getCandles(request as CandleRequest);
@@ -34,13 +38,11 @@ async function firstAvailable<T>(
     }
   }
 
-  return (method === "getCandles"
-    ? await mockAdapter.getCandles(request as CandleRequest)
-    : await mockAdapter.getQuote(request as QuoteRequest)) as T;
+  throw new Error("No crypto provider available for request");
 }
 
 export const cryptoAdapter: MarketDataProvider = {
-  id: "binance",
+  id: "geckoterminal",
   label: "Crypto Adapter",
   supportsAssetClass: (assetClass) => assetClass === "crypto",
   getCandles(request) {
@@ -49,7 +51,11 @@ export const cryptoAdapter: MarketDataProvider = {
   getQuote(request) {
     return firstAvailable(request, "getQuote");
   },
-  subscribe(request) {
-    return binanceProvider.subscribe(request);
+  async subscribe(request) {
+    try {
+      return await alphaVantageProvider.subscribe(request);
+    } catch {
+      return await geckoterminalProvider.subscribe(request);
+    }
   },
 };

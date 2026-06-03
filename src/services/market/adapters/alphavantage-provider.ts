@@ -5,7 +5,6 @@ import type {
 } from "@/types";
 
 import { serverEnv } from "@/lib/env";
-import { mockAdapter } from "@/services/market/adapters/mock-adapter";
 import { getProviderSymbol, getTimeframeStepMs, normalizeCandle, normalizeQuote } from "@/services/market/normalization";
 
 function alphaInterval(timeframe: Timeframe) {
@@ -29,10 +28,10 @@ function alphaInterval(timeframe: Timeframe) {
 export const alphaVantageProvider: MarketDataProvider = {
   id: "alphavantage",
   label: "Alpha Vantage",
-  supportsAssetClass: (assetClass) => assetClass === "forex" || assetClass === "stocks" || assetClass === "metals",
+  supportsAssetClass: (assetClass) => assetClass === "forex" || assetClass === "stocks" || assetClass === "metals" || assetClass === "crypto",
   async getCandles(request) {
     if (!serverEnv.ALPHA_VANTAGE_API_KEY) {
-      return mockAdapter.getCandles(request);
+      throw new Error("Alpha Vantage API key not configured");
     }
 
     const symbol = getProviderSymbol(request.instrument, "alphavantage");
@@ -77,7 +76,7 @@ export const alphaVantageProvider: MarketDataProvider = {
   },
   async getQuote(request) {
     if (!serverEnv.ALPHA_VANTAGE_API_KEY) {
-      return mockAdapter.getQuote(request);
+      throw new Error("Alpha Vantage API key not configured");
     }
 
     const symbol = getProviderSymbol(request.instrument, "alphavantage");
@@ -106,7 +105,7 @@ export const alphaVantageProvider: MarketDataProvider = {
     const previous = candles.at(-2);
 
     if (!latest || !previous) {
-      return mockAdapter.getQuote(request);
+      throw new Error("Insufficient candle data for quote calculation");
     }
 
     const change = latest.close - previous.close;
@@ -139,3 +138,4 @@ export const alphaVantageProvider: MarketDataProvider = {
     };
   },
 };
+

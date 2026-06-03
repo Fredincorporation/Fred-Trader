@@ -2,14 +2,12 @@ import type { CandleRequest, MarketDataProvider, QuoteRequest } from "@/types";
 
 import { alphaVantageProvider } from "@/services/market/adapters/alphavantage-provider";
 import { finnhubProvider } from "@/services/market/adapters/finnhub-provider";
-import { mockAdapter } from "@/services/market/adapters/mock-adapter";
 import { polygonProvider } from "@/services/market/adapters/polygon-provider";
 
 const providerChain: MarketDataProvider[] = [
   polygonProvider,
   finnhubProvider,
   alphaVantageProvider,
-  mockAdapter,
 ];
 
 async function firstAvailable<T>(
@@ -35,8 +33,8 @@ async function firstAvailable<T>(
   }
 
   return (method === "getCandles"
-    ? await mockAdapter.getCandles(request as CandleRequest)
-    : await mockAdapter.getQuote(request as QuoteRequest)) as T;
+    ? await Promise.reject(new Error("No stocks provider available"))
+    : await Promise.reject(new Error("No stocks provider available"))) as T;
 }
 
 export const stocksAdapter: MarketDataProvider = {
@@ -53,3 +51,4 @@ export const stocksAdapter: MarketDataProvider = {
     return polygonProvider.subscribe(request);
   },
 };
+

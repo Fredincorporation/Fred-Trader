@@ -31,18 +31,26 @@ export async function GET() {
   }
 
   return NextResponse.json(
-    data.map((entry) => ({
-      id: entry.id,
-      symbol: entry.symbol,
-      signal: entry.signal,
-      confidence: entry.confidence,
-      bias: "NEUTRAL",
-      risk: entry.risk,
-      summary: entry.summary,
-      reasoning: entry.reasoning,
-      timeframe: entry.timeframe,
-      assetClass: entry.asset_class,
-      generatedAt: entry.generated_at,
-    })),
+    data.map((entry) => {
+      const raw = entry as any;
+      return {
+        id: raw.id,
+        symbol: raw.symbol,
+        signal: raw.signal,
+        confidence: raw.confidence,
+        bias: raw.bias ?? "NEUTRAL",
+        risk: raw.risk,
+        summary: raw.summary,
+        reasoning: raw.reasoning,
+        timeframe: raw.timeframe,
+        assetClass: raw.asset_class,
+        generatedAt: raw.generated_at,
+        entryPrice: raw.entry_price ?? null,
+        tpLevels: raw.tp_levels ?? null,
+        slPrice: raw.sl_price ?? null,
+        positionSizeHint: raw.position_size_hint ?? null,
+        strategy: raw.strategy ?? null,
+      };
+    }),
   );
 }

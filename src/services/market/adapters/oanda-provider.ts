@@ -4,7 +4,7 @@ import type {
 } from "@/types";
 
 import { serverEnv } from "@/lib/env";
-import { mockAdapter } from "@/services/market/adapters/mock-adapter";
+
 import { getProviderSymbol, getTimeframeStepMs, normalizeCandle, normalizeQuote, toOandaGranularity } from "@/services/market/normalization";
 
 function authHeaders() {
@@ -20,7 +20,7 @@ export const oandaProvider: MarketDataProvider = {
   supportsAssetClass: (assetClass) => assetClass === "forex" || assetClass === "metals",
   async getCandles(request) {
     if (!serverEnv.OANDA_API_KEY) {
-      return mockAdapter.getCandles(request);
+      throw new Error("OANDA API key not configured");
     }
 
     const instrument = getProviderSymbol(request.instrument, "oanda");
@@ -57,7 +57,7 @@ export const oandaProvider: MarketDataProvider = {
   },
   async getQuote(request) {
     if (!serverEnv.OANDA_API_KEY || !serverEnv.OANDA_ACCOUNT_ID) {
-      return mockAdapter.getQuote(request);
+      throw new Error("Provider not available");
     }
 
     const instrument = getProviderSymbol(request.instrument, "oanda");
@@ -113,3 +113,4 @@ export const oandaProvider: MarketDataProvider = {
     };
   },
 };
+

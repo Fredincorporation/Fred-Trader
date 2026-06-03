@@ -4,7 +4,7 @@ import type {
 } from "@/types";
 
 import { serverEnv } from "@/lib/env";
-import { mockAdapter } from "@/services/market/adapters/mock-adapter";
+
 import {
   getCandleRangeStart,
   getProviderSymbol,
@@ -20,7 +20,7 @@ export const finnhubProvider: MarketDataProvider = {
   supportsAssetClass: () => true,
   async getCandles(request) {
     if (!serverEnv.FINNHUB_API_KEY) {
-      return mockAdapter.getCandles(request);
+      throw new Error("Finnhub API key not configured");
     }
 
     const symbol = getProviderSymbol(request.instrument, "finnhub");
@@ -54,7 +54,7 @@ export const finnhubProvider: MarketDataProvider = {
     };
 
     if (json.s !== "ok") {
-      return mockAdapter.getCandles(request);
+      throw new Error("Provider not available");
     }
 
     return json.t.map((time, index) =>
@@ -70,7 +70,7 @@ export const finnhubProvider: MarketDataProvider = {
   },
   async getQuote(request) {
     if (!serverEnv.FINNHUB_API_KEY) {
-      return mockAdapter.getQuote(request);
+      throw new Error("Finnhub API key not configured");
     }
 
     const symbol = getProviderSymbol(request.instrument, "finnhub");
@@ -120,3 +120,4 @@ export const finnhubProvider: MarketDataProvider = {
     };
   },
 };
+

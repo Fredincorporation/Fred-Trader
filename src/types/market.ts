@@ -13,7 +13,8 @@ export type MarketDataProviderId =
   | "alphavantage"
   | "polygon"
   | "oanda"
-  | "mock";
+  | "mock"
+  | "geckoterminal";
 
 export type Timeframe =
   | "1m"
@@ -46,6 +47,7 @@ export interface ProviderSymbolMap {
   alphavantage?: string;
   polygon?: string;
   oanda?: string;
+  geckoterminal?: string;
 }
 
 export interface PrecisionConfig {

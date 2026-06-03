@@ -10,7 +10,6 @@ import type {
 import { cryptoAdapter } from "@/services/market/adapters/crypto-adapter";
 import { forexAdapter } from "@/services/market/adapters/forex-adapter";
 import { indicesAdapter } from "@/services/market/adapters/indices-adapter";
-import { mockAdapter } from "@/services/market/adapters/mock-adapter";
 import { stocksAdapter } from "@/services/market/adapters/stocks-adapter";
 
 function resolveAdapter(instrument: Instrument): MarketDataProvider {
@@ -26,7 +25,7 @@ function resolveAdapter(instrument: Instrument): MarketDataProvider {
     case "stocks":
       return stocksAdapter;
     default:
-      return mockAdapter;
+      throw new Error(`Unknown asset class: ${instrument.assetClass}`);
   }
 }
 
@@ -34,6 +33,35 @@ export const marketDataService = {
   async getCandles(instrument: Instrument, timeframe: Timeframe, limit = 250) {
     const adapter = resolveAdapter(instrument);
     return adapter.getCandles({ instrument, timeframe, limit });
+  },
+  async prefetchCandles(
+    instruments: Instrument[],
+    timeframe: Timeframe,
+    limit = 250,
+    concurrency = 5,
+  ) {
+    const results: Record<string, Awaited<ReturnType<typeof cryptoAdapter.getCandles>>> = {};
+
+    // Process in batches to avoid overwhelming providers
+    for (let i = 0; i < instruments.length; i += concurrency) {
+      const batch = instruments.slice(i, i + concurrency);
+
+      const promises = batch.map(async (instrument) => {
+        try {
+          const adapter = resolveAdapter(instrument);
+          const candles = await adapter.getCandles({ instrument, timeframe, limit });
+          results[instrument.symbol] = candles;
+        } catch (err) {
+          // Keep going on error; adapters have fallbacks
+          console.error(`prefetchCandles error for ${instrument.symbol}:`, err instanceof Error ? err.message : err);
+          results[instrument.symbol] = [] as any;
+        }
+      });
+
+      await Promise.all(promises);
+    }
+
+    return results;
   },
   async getQuote(instrument: Instrument) {
     const adapter = resolveAdapter(instrument);

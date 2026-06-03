@@ -4,7 +4,7 @@ import type {
 } from "@/types";
 
 import { serverEnv } from "@/lib/env";
-import { mockAdapter } from "@/services/market/adapters/mock-adapter";
+
 import { getCandleRangeStart, getProviderSymbol, getTimeframeMinutes, getTimeframeStepMs, normalizeCandle, normalizeQuote } from "@/services/market/normalization";
 
 function polygonRange(timeframeMinutes: number) {
@@ -25,7 +25,7 @@ export const polygonProvider: MarketDataProvider = {
   supportsAssetClass: () => true,
   async getCandles(request) {
     if (!serverEnv.POLYGON_API_KEY) {
-      return mockAdapter.getCandles(request);
+      throw new Error("Polygon API key not configured");
     }
 
     const timeframeMinutes = getTimeframeMinutes(request.timeframe);
@@ -59,7 +59,7 @@ export const polygonProvider: MarketDataProvider = {
   },
   async getQuote(request) {
     if (!serverEnv.POLYGON_API_KEY) {
-      return mockAdapter.getQuote(request);
+      throw new Error("Polygon API key not configured");
     }
 
     const ticker = getProviderSymbol(request.instrument, "polygon");
@@ -101,3 +101,4 @@ export const polygonProvider: MarketDataProvider = {
     };
   },
 };
+

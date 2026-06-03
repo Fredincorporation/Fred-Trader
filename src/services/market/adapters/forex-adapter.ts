@@ -1,11 +1,10 @@
 import type { CandleRequest, MarketDataProvider, QuoteRequest } from "@/types";
 
 import { finnhubProvider } from "@/services/market/adapters/finnhub-provider";
-import { mockAdapter } from "@/services/market/adapters/mock-adapter";
 import { oandaProvider } from "@/services/market/adapters/oanda-provider";
 import { twelveDataProvider } from "@/services/market/adapters/twelvedata-provider";
 
-const providerChain: MarketDataProvider[] = [oandaProvider, twelveDataProvider, finnhubProvider, mockAdapter];
+const providerChain: MarketDataProvider[] = [oandaProvider, twelveDataProvider, finnhubProvider];
 
 async function firstAvailable<T>(
   request: CandleRequest | QuoteRequest,
@@ -33,9 +32,7 @@ async function firstAvailable<T>(
     }
   }
 
-  return (method === "getCandles"
-    ? await mockAdapter.getCandles(request as CandleRequest)
-    : await mockAdapter.getQuote(request as QuoteRequest)) as T;
+  return Promise.reject(new Error("No forex provider available"));
 }
 
 export const forexAdapter: MarketDataProvider = {
@@ -49,6 +46,9 @@ export const forexAdapter: MarketDataProvider = {
     return firstAvailable(request, "getQuote");
   },
   subscribe(request) {
-    return (providerChain[0] ?? mockAdapter).subscribe(request);
+    return (providerChain[0] ?? (() => {
+      throw new Error("No forex provider available");
+    })()).subscribe(request);
   },
 };
+

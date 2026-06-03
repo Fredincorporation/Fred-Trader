@@ -97,7 +97,7 @@ export const binanceProvider: MarketDataProvider = {
   },
   async subscribe(request) {
     if (typeof WebSocket === "undefined" || !supportsBinanceSymbol(request)) {
-      return mockAdapter.subscribe(request);
+      throw new Error(\"WebSocket unavailable or Binance symbol not supported\");
     }
 
     const symbol = getProviderSymbol(request.instrument, "binance").toLowerCase();
@@ -167,4 +167,3 @@ export const binanceProvider: MarketDataProvider = {
   },
 };
 
-import { mockAdapter } from "@/services/market/adapters/mock-adapter";

@@ -24,7 +24,7 @@ export async function refineAnalysisWithOpenAI(
           {
             type: "input_text",
             text:
-              "You are an institutional multi-asset market analyst. Return valid JSON only with fields signal, confidence, bias, risk, summary, reasoning.",
+              "You are an institutional multi-asset market analyst. Return valid JSON only with fields signal, confidence, bias, risk, summary, reasoning, entryPrice, tpLevels, slPrice, positionSizeHint, strategy.",
           },
         ],
       },
@@ -57,6 +57,11 @@ export async function refineAnalysisWithOpenAI(
       risk?: AnalysisResult["risk"];
       summary?: string;
       reasoning?: string[];
+      entryPrice?: number | null;
+      tpLevels?: number[] | null;
+      slPrice?: number | null;
+      positionSizeHint?: number | null;
+      strategy?: string | null;
     };
 
     return {
@@ -67,6 +72,11 @@ export async function refineAnalysisWithOpenAI(
       risk: parsed.risk ?? fallback.risk,
       summary: parsed.summary ?? fallback.summary,
       reasoning: Array.isArray(parsed.reasoning) ? parsed.reasoning : fallback.reasoning,
+      entryPrice: typeof parsed.entryPrice === "number" ? parsed.entryPrice : fallback.entryPrice ?? null,
+      tpLevels: Array.isArray(parsed.tpLevels) ? parsed.tpLevels : fallback.tpLevels ?? null,
+      slPrice: typeof parsed.slPrice === "number" ? parsed.slPrice : fallback.slPrice ?? null,
+      positionSizeHint: typeof parsed.positionSizeHint === "number" ? parsed.positionSizeHint : fallback.positionSizeHint ?? null,
+      strategy: parsed.strategy ?? fallback.strategy ?? null,
     };
   } catch {
     return fallback;

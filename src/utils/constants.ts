@@ -30,6 +30,7 @@ export const providerLabels: Record<MarketDataProviderId, string> = {
   alphavantage: "Alpha Vantage",
   binance: "Binance",
   finnhub: "Finnhub",
+  geckoterminal: "GeckoTerminal",
   mock: "Mock Feed",
   oanda: "OANDA",
   polygon: "Polygon",

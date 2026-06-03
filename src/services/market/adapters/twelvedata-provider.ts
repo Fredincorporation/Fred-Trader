@@ -5,7 +5,7 @@ import type {
 } from "@/types";
 
 import { serverEnv } from "@/lib/env";
-import { mockAdapter } from "@/services/market/adapters/mock-adapter";
+
 import {
   getProviderSymbol,
   getTimeframeStepMs,
@@ -36,7 +36,7 @@ export const twelveDataProvider: MarketDataProvider = {
   supportsAssetClass: () => true,
   async getCandles(request) {
     if (!serverEnv.TWELVE_DATA_API_KEY) {
-      return mockAdapter.getCandles(request);
+      throw new Error("Twelve Data API key not configured");
     }
 
     const symbol = encodeURIComponent(getProviderSymbol(request.instrument, "twelvedata"));
@@ -80,7 +80,7 @@ export const twelveDataProvider: MarketDataProvider = {
   },
   async getQuote(request) {
     if (!serverEnv.TWELVE_DATA_API_KEY) {
-      return mockAdapter.getQuote(request);
+      throw new Error("Twelve Data API key not configured");
     }
 
     const symbol = encodeURIComponent(getProviderSymbol(request.instrument, "twelvedata"));
@@ -142,3 +142,4 @@ export const twelveDataProvider: MarketDataProvider = {
     };
   },
 };
+

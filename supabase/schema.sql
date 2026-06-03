@@ -54,6 +54,11 @@ create table if not exists public.ai_analysis_history (
   risk text not null,
   summary text not null,
   reasoning text[] not null,
+  entry_price double precision,
+  tp_levels double precision[],
+  sl_price double precision,
+  position_size_hint double precision,
+  strategy text,
   asset_class text not null,
   timeframe text not null,
   generated_at timestamptz not null default now(),
@@ -125,6 +130,36 @@ create policy if not exists "users insert own ai history"
   on public.ai_analysis_history
   for insert
   with check (user_id is null or auth.uid() = user_id);
+
+create table if not exists public.news_articles (
+  id uuid primary key default gen_random_uuid(),
+  symbol text,
+  title text not null,
+  source text,
+  url text,
+  published_at timestamptz,
+  summary text,
+  full_article text,
+  sentiment text,
+  impact text,
+  tags text[],
+  created_at timestamptz not null default now()
+);
+
+create index if not exists news_articles_symbol_idx
+  on public.news_articles(symbol, published_at desc);
+
+alter table public.news_articles enable row level security;
+
+create policy if not exists "public read news"
+  on public.news_articles
+  for select
+  using (true);
+
+create policy if not exists "insert news by service"
+  on public.news_articles
+  for insert
+  with check (true);
 
 create policy if not exists "users manage own alerts"
   on public.alerts

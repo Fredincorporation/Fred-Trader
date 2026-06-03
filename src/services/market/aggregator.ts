@@ -44,19 +44,9 @@ export async function getMarketSnapshot(
       high24h: quote.high24h,
       low24h: quote.low24h,
     };
-  } catch {
-    // Fallback to empty quote
-    return {
-      instrument,
-      quote: {
-        symbol: instrument.symbol,
-        provider: "mock",
-        price: 0,
-        change: 0,
-        changePercent: 0,
-        timestamp: Date.now(),
-      },
-    };
+  } catch (error) {
+    // Re-throw error - no mock fallback
+    throw error instanceof Error ? error : new Error("Failed to fetch quote");
   }
 }
 

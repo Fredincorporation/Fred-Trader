@@ -112,7 +112,8 @@ export function TradingChart({ candles, indicators }: TradingChartProps) {
       const sorted = [...items].sort((a, b) => Number(a.time) - Number(b.time));
       const dedup: T[] = [];
       for (const it of sorted) {
-        if (dedup.length === 0 || Number(dedup[dedup.length - 1].time) !== Number(it.time)) {
+        const previous = dedup[dedup.length - 1];
+        if (!previous || Number(previous.time) !== Number(it.time)) {
           dedup.push(it);
         } else {
           dedup[dedup.length - 1] = it;
